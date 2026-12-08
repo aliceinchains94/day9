@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>day 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #070d2e;
+    --navy: #0b1a5c;
+    --cobalt: #1d4dff;
+    --sky: #62cbff;
+    --paper: #e6ebf7;
+    --tape: #ffd84a;
+    --marker: "Londrina Solid", "Impact", "Arial Black", sans-serif;
+    --type: "Special Elite", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--paper);
+    font-family: var(--type);
+    background-color: var(--navy);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(98,203,255,.28) 0, transparent 40%),
+      radial-gradient(circle at 90% 40%, rgba(29,77,255,.55) 0, transparent 48%),
+      repeating-linear-gradient(97deg, transparent 0 46px, rgba(255,255,255,.02) 46px 47px);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  /* light grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 50;
+    opacity: .3;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .8 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 36px 16px 70px; }
+
+  h1 {
+    font-family: var(--marker); font-weight: normal;
+    font-size: clamp(5rem, 28vw, 8rem);
+    line-height: .85; margin: 0 0 6px;
+    color: var(--paper);
+    text-shadow: 4px 4px 0 var(--cobalt);
+  }
+  .sub {
+    display: inline-block;
+    margin: 8px 0 26px; padding: 6px 12px;
+    background: var(--tape); color: var(--ink);
+    font-size: .95rem;
+    transform: rotate(-1deg);
+  }
+
+  .sheet {
+    padding: 28px 22px 26px;
+    background: var(--paper); color: var(--ink);
+    border-radius: 4px;
+    box-shadow: 6px 6px 0 var(--cobalt);
+  }
+  .sheet h2 {
+    font-family: var(--marker); font-weight: normal;
+    font-size: 2.4rem; margin: 0 0 8px; line-height: 1.05;
+    color: var(--cobalt);
+  }
+  .sheet p { margin: 10px 0; line-height: 1.5; font-size: 1.02rem; }
+  .tiny { font-size: .82rem; opacity: .7; }
+  [hidden] { display: none !important; }
+
+  /* countdown */
+  .clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0 8px; }
+  .clock .box {
+    padding: 12px 2px 9px;
+    background: var(--ink);
+    text-align: center;
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+  }
+  .clock .num {
+    display: block;
+    font-family: var(--marker);
+    font-size: clamp(2.2rem, 12vw, 3.2rem);
+    line-height: 1;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock .lbl { display: block; margin-top: 4px; font-size: .72rem; color: var(--sky); }
+  .plainleft { font-size: .95rem; margin: 6px 0 0; }
+  .err { color: #b00020; font-size: .9rem; }
+
+  /* link box */
+  .linkbox {
+    margin: 16px 0 4px; padding: 14px 12px 12px;
+    background: var(--navy);
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+  }
+  .linkbox label { display: block; font-size: .8rem; color: var(--sky); margin-bottom: 6px; }
+  .linkbox input {
+    width: 100%; padding: 10px;
+    font: inherit; font-size: .9rem;
+    color: var(--ink); background: var(--paper);
+    border: 2px dashed var(--ink); border-radius: 0;
+  }
+  .copy {
+    margin-top: 10px; width: 100%;
+    font-family: var(--marker); font-size: 1.5rem;
+    padding: 8px 10px;
+    background: var(--tape); color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .copy:active { background: #ffe680; }
+  .copy:focus-visible, .linkbox input:focus-visible { outline: 3px dashed var(--sky); outline-offset: 2px; }
+
+  footer { margin-top: 30px; font-size: .8rem; color: rgba(230,235,247,.6); }
+</style>
+</head>
+<body>
+<main>
+  <h1>day 9</h1>
+  <p class="sub">of 31! </p>
+
+  <!-- before the unlock time -->
+  <section class="sheet" id="waiting">
+    <h2>not yet</h2>
+    <p>opens on the 9th of december</p>
+
+    <div class="clock">
+      <div class="box"><span class="num" id="cd">--</span><span class="lbl">days</span></div>
+      <div class="box"><span class="num" id="ch">--</span><span class="lbl">hours</span></div>
+      <div class="box"><span class="num" id="cm">--</span><span class="lbl">min</span></div>
+      <div class="box"><span class="num" id="cs">--</span><span class="lbl">sec</span></div>
+    </div>
+
+    <p class="plainleft" id="plain">time left: ...</p>
+    <p class="err" id="err" hidden>the countdown hit a problem. try refreshing the page.</p>
+    <p class="tiny">keep this tab open or come back later</p>
+  </section>
+
+  <!-- after the unlock time -->
+  <section class="sheet" id="opened" hidden>
+    <h2>opennn </h2>
+    <p>day 9,go have a look around the shelves??? </p>
+    <p>copy the link below and paste it into your browser</p>
+    <div class="linkbox">
+      <label for="gamelink">your link</label>
+      <input id="gamelink" type="text" readonly value="https://aliceinchains94.github.io/recordstore/">
+      <button class="copy" id="copyBtn" type="button">copy it</button>
+    </div>
+    <p class="tiny">(or press and hold the box and copy by hand)</p>
+  </section>
+
+  <noscript><p>this page needs javascript to show the countdown.</p></noscript>
+
+  <footer>ahh the life of music is just slendid don't you think</footer>
+</main>
+
+<script>
+  /* ---------- EDIT THESE ---------- */
+
+  // Unlock: 9 December 2026, 00:00 Iraqi Kurdistan time (UTC+3)
+  // = 8 December 2026, 21:00 UTC. Months count from 0, so 11 = December.
+  var UNLOCK_MS = Date.UTC(2026, 11, 8, 21, 0, 0);
+
+  // true = skip the countdown, for testing. Set back to false before sending!
+  var PREVIEW = false;
+
+  /* ---------- the code part ---------- */
+
+  var waiting = document.getElementById("waiting");
+  var opened = document.getElementById("opened");
+  var timer = null;
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function showOpen() {
+    waiting.hidden = true;
+    opened.hidden = false;
+    if (timer) clearInterval(timer);
+  }
+
+  function tick() {
+    try {
+      var left = UNLOCK_MS - Date.now();
+      if (PREVIEW || left <= 0) { showOpen(); return; }
+
+      var s = Math.floor(left / 1000);
+      var d = Math.floor(s / 86400);
+      var h = Math.floor((s % 86400) / 3600);
+      var m = Math.floor((s % 3600) / 60);
+      var sec = s % 60;
+
+      document.getElementById("cd").textContent = d;
+      document.getElementById("ch").textContent = pad(h);
+      document.getElementById("cm").textContent = pad(m);
+      document.getElementById("cs").textContent = pad(sec);
+      document.getElementById("plain").textContent =
+        "time left: " + d + "d " + pad(h) + "h " + pad(m) + "m " + pad(sec) + "s";
+    } catch (e) {
+      document.getElementById("err").hidden = false;
+    }
+  }
+
+  tick();
+  timer = setInterval(tick, 1000);
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var input = document.getElementById("gamelink");
+    var btn = this;
+
+    function done(ok) {
+      btn.textContent = ok ? "copied!" : "press and hold the box to copy";
+      setTimeout(function () { btn.textContent = "copy it"; }, 2200);
+    }
+    function fallback() {
+      input.focus();
+      input.select();
+      input.setSelectionRange(0, 9999);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      done(ok);
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(input.value).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+</script>
+</body>
+</html>
